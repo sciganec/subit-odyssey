@@ -1,0 +1,90 @@
+universe: "Odyssey_Micro"
+description: "Cyclops scene - fixed with explicit codomain"
+
+templates:
+  human:
+    who: human
+    where: earth
+    when: present
+
+entities:
+  odysseus:
+    code: "10"
+    children:
+      mind: { code: "11" }
+      body: { code: "01" }
+  nobody:
+    code: "00"
+  polyphemus:
+    code: "01"
+  cave:
+    code: "10"
+  aegean_sea:
+    code: "01"
+  autumn:
+    code: "01"
+
+states:
+  s0_cave_entry:
+    uses: human
+    who: odysseus
+    where: cave
+    when: autumn
+    meta: { text: "Odysseus enters the cave" }
+
+  s1_nobody:
+    who: nobody
+    where: cave
+    when: autumn
+    meta: { text: "Odysseus calls himself Nobody" }
+
+  s2_hubris_shout:
+    who: odysseus
+    where: cave
+    when: autumn
+    meta: { text: "Odysseus shouts his name (Hubris)" }
+
+  s3_escape_ship:
+    who: nobody
+    where: aegean_sea
+    when: autumn
+    meta: { text: "Odysseus escapes to the ship" }
+
+start_state: s0_cave_entry
+
+transitions:
+  - id: t_metis
+    domain: s0_cave_entry
+    preconditions:
+      who: odysseus
+      where: cave
+    effects:
+      who: nobody
+    codomain: s1_nobody
+    probability: 0.91
+    weight: 0.3
+    meta: { archetype: "Metis" }
+
+  - id: t_hubris
+    domain: s1_nobody
+    preconditions:
+      who: nobody
+      where: cave
+    effects:
+      who: odysseus
+    codomain: s2_hubris_shout
+    probability: 0.4
+    weight: 0.9
+    meta: { archetype: "Hubris" }
+
+  - id: t_escape
+    domain: s1_nobody
+    preconditions:
+      who: nobody
+      where: cave
+    effects:
+      where: aegean_sea
+    codomain: s3_escape_ship
+    probability: 0.95
+    weight: 0.2
+    meta: { archetype: "Escape" }

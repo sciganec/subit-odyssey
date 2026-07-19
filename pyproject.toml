@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swm-engine"
+version = "0.1.0-alpha"
+description = "Recursive Semantic Spaces Engine"
+authors = [{name = "SUBIT Research Group"}]
+license = "MIT"
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+include = ["swm*"]
