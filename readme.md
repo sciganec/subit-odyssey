@@ -141,19 +141,6 @@ This demonstrates how the engine models alternative narratives.
 
 ---
 
-## Next Steps
-
-- **Full "Odyssey"** — 24 books, 300+ scenes.
-- **New universes** — "Iliad", "Bible", "Tolkien".
-- **Probabilistic transitions** — stochastic simulations.
-- **Observer (epistemic slice)** — different perceptions of the same event.
-- **Semantic metric dΩ** — comparing interpretations.
-- **Counterfactual analyzer** — generating alternative paths.
-- **Visualization** — interactive graphs (Neo4j, Jupyter).
-- **CLI tool** — research from the command line.
-
----
-
 ## License
 
 MIT
