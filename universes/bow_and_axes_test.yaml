@@ -1,0 +1,150 @@
+universe: "Bow_and_Axes_Test"
+description: "Comparing Pasolini (Model A) vs Nolan (Model B)"
+
+entities:
+  odysseus: { code: "10" }
+  suitor: { code: "01" }
+  penelope: { code: "11" }
+  palace: { code: "10" }
+  winter: { code: "00" }
+
+states:
+  # Початок
+  s_start:
+    who: penelope
+    where: palace
+    when: winter
+    meta: { text: "Penelope announces the test" }
+
+  # Модель A (Пазоліні) — 12 сокир
+  s_a_step1:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Odysseus takes the bow, sits down", model: "A" }
+
+  s_a_step2:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "12 axes ready, inspects bow", model: "A" }
+
+  s_a_step3:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Shoots through all 12 axes", model: "A" }
+
+  s_a_final:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Penelope recognizes Odysseus. STABLE.", model: "A" }
+
+  # Модель B (Нолан) — перехрещені сокири
+  s_b_step1:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Odysseus takes the bow (cinematic)", model: "B" }
+
+  s_b_step2:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Crossed axes set up", model: "B" }
+
+  s_b_step3:
+    who: odysseus
+    where: palace
+    when: winter
+    meta: { text: "Shoots through crossed axes", model: "B" }
+
+  s_b_final:
+    who: suitor
+    where: palace
+    when: winter
+    meta: { text: "Ambiguous result, chaos remains. CHAOTIC.", model: "B" }
+
+  # Женихи провалюються
+  s_suitors_fail:
+    who: suitor
+    where: palace
+    when: winter
+    meta: { text: "Suitors fail to string the bow", model: "FAIL" }
+
+start_state: s_start
+
+transitions:
+  # --- Шлях женихів ---
+  - id: t_suitors
+    domain: s_start
+    codomain: s_suitors_fail
+    preconditions: {}
+    effects: {}
+    meta: { text: "Suitors attempt and fail" }
+
+  # --- МОДЕЛЬ A ---
+  - id: t_a1
+    domain: s_start
+    codomain: s_a_step1
+    preconditions: {}
+    effects: {}
+    meta: { text: "Odysseus steps forward" }
+
+  - id: t_a2
+    domain: s_a_step1
+    codomain: s_a_step2
+    preconditions: {}
+    effects: {}
+    meta: { text: "Inspects bow, axes ready" }
+
+  - id: t_a3
+    domain: s_a_step2
+    codomain: s_a_step3
+    preconditions: {}
+    effects: {}
+    meta: { text: "Strings bow and shoots" }
+
+  - id: t_a4
+    domain: s_a_step3
+    codomain: s_a_final
+    preconditions: {}
+    effects: {}
+    meta: { text: "Recognized. Order restored." }
+
+  - id: t_a_loop
+    domain: s_a_final
+    codomain: s_a_final
+    preconditions: {}
+    effects: {}
+    meta: { text: "STABLE loop", stable_loop: True }
+
+  # --- МОДЕЛЬ B ---
+  - id: t_b1
+    domain: s_start
+    codomain: s_b_step1
+    preconditions: {}
+    effects: {}
+    meta: { text: "Odysseus steps forward (cinematic)" }
+
+  - id: t_b2
+    domain: s_b_step1
+    codomain: s_b_step2
+    preconditions: {}
+    effects: {}
+    meta: { text: "Crossed axes set up" }
+
+  - id: t_b3
+    domain: s_b_step2
+    codomain: s_b_step3
+    preconditions: {}
+    effects: {}
+    meta: { text: "Shoots through crossed axes" }
+
+  - id: t_b4
+    domain: s_b_step3
+    codomain: s_b_final
+    preconditions: {}
+    effects: {}
+    meta: { text: "Ambiguous result" }

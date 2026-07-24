@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Одіссея — 200 записів, Ω-класифікація</title>
+<style>
+  :root {
+    --parchment: #ece3ce;
+    --parchment-dark: #ded1b2;
+    --ink: #221f1a;
+    --ink-soft: #5a5346;
+    --stable: #1a6e3e;
+    --metastable: #b8860b;
+    --chaotic: #a83232;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    padding: 1.5rem 1rem 3rem;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 2rem; border-bottom: 2px solid var(--parchment-dark); padding-bottom: 1.2rem; }
+  h1 { font-weight: 400; font-style: italic; font-size: clamp(1.6rem, 3.5vw, 2.4rem); }
+  .sub { font-family: monospace; font-size: 0.75rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* Stats Bars */
+  .stats-row {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    margin-top: 0.8rem; font-family: monospace; font-size: 0.75rem;
+  }
+  .stats-row .item { display: flex; align-items: center; gap: 0.5rem; }
+  .stats-row .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+  .stats-row .dot.s { background: var(--stable); }
+  .stats-row .dot.m { background: var(--metastable); }
+  .stats-row .dot.c { background: var(--chaotic); }
+  .stats-row .num { font-weight: 700; font-size: 1.1rem; }
+
+  .bar-chart {
+    display: flex; max-width: 400px; margin: 0.8rem auto 0; height: 22px; border-radius: 12px; overflow: hidden;
+  }
+  .bar-chart .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; color: #fff; }
+  .seg.s { background: var(--stable); width: 34.8%; }
+  .seg.m { background: var(--metastable); width: 43.5%; }
+  .seg.c { background: var(--chaotic); width: 21.7%; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0.2rem; margin-top: 1.8rem; border-bottom: 2px solid var(--parchment-dark); }
+  .tabs label {
+    padding: 0.5rem 1.2rem; font-family: monospace; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; background: var(--parchment-dark); border-radius: 8px 8px 0 0;
+    transition: 0.2s; border: 1px solid transparent;
+  }
+  .tabs label:hover { background: #d0c4a6; }
+  .tab-input { display: none; }
+  .tab-input:checked + label { background: #fff; border-color: var(--parchment-dark); border-bottom-color: #fff; }
+  .tab-content { display: none; padding-top: 1.5rem; }
+  #tab1:checked ~ .tabs label[for="tab1"],
+  #tab2:checked ~ .tabs label[for="tab2"],
+  #tab3:checked ~ .tabs label[for="tab3"] { background: #fff; border-color: var(--parchment-dark); border-bottom-color: #fff; }
+  #tab1:checked ~ .content-1,
+  #tab2:checked ~ .content-2,
+  #tab3:checked ~ .content-3 { display: block; }
+
+  /* Cards Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .card {
+    background: #fffdf7; border-radius: 8px; padding: 0.9rem 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06); border: 1px solid var(--parchment-dark);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
+  .card-head .id { font-family: monospace; font-size: 0.65rem; color: var(--ink-soft); background: var(--parchment); padding: 0.1rem 0.6rem; border-radius: 12px; }
+  .card-head .tag { font-family: monospace; font-size: 0.55rem; padding: 0.1rem 0.6rem; border-radius: 12px; font-weight: 700; color: #fff; }
+  .tag.stable { background: var(--stable); }
+  .tag.metastable { background: var(--metastable); }
+  .tag.chaotic { background: var(--chaotic); }
+  .card .title { font-weight: 600; font-size: 0.95rem; }
+  .card .fn { font-size: 0.78rem; color: var(--ink-soft); font-style: italic; margin-bottom: 0.4rem; }
+  .card .rec { font-size: 0.7rem; font-family: monospace; color: var(--ink-soft); }
+  .card .sources { font-size: 0.75rem; padding-left: 0.5rem; border-left: 2px solid var(--parchment-dark); margin-top: 0.3rem; }
+  .card .sources span { display: inline-block; background: var(--parchment); padding: 0.1rem 0.4rem; border-radius: 4px; margin: 0.1rem 0.2rem; font-size: 0.7rem; }
+
+  /* Collatz Box */
+  .collatz {
+    background: #f5efe0; border: 1px solid var(--parchment-dark); border-radius: 8px;
+    padding: 1.2rem 1.5rem; margin-top: 2.5rem;
+  }
+  .collatz h3 { font-weight: 400; font-style: italic; font-size: 1.1rem; margin-bottom: 0.4rem; }
+  .collatz .lanes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; margin: 1rem 0; }
+  @media (max-width: 800px) { .collatz .lanes { grid-template-columns: 1fr; } }
+  .collatz .lane { background: #fffdf7; border-radius: 6px; padding: 0.6rem; border: 1px solid var(--parchment-dark); }
+  .collatz .lane .lt { font-family: monospace; font-size: 0.6rem; text-transform: uppercase; color: var(--ink-soft); }
+  .collatz .lane .node { font-size: 0.75rem; padding: 0.2rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+  .collatz .lane .node .era { font-size: 0.6rem; color: var(--ink-soft); display: block; }
+  .collatz .op { text-align: center; font-size: 0.6rem; font-family: monospace; padding: 0.2rem 0; color: var(--ink-soft); }
+  .collatz .op.elab { color: #a66a1e; }
+  .collatz .op.dist { color: var(--metastable); }
+  .collatz .op::before { content: "↓"; display: block; font-size: 0.7rem; opacity: 0.5; }
+  .collatz .basin { background: #20263a; color: #ece3ce; border-radius: 6px; padding: 1rem; margin-top: 1rem; }
+  .collatz .basin .bt { font-family: monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; text-align: center; opacity: 0.7; }
+  .collatz .basin-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; margin-top: 0.6rem; }
+  @media (max-width: 800px) { .collatz .basin-grid { grid-template-columns: 1fr; } }
+  .collatz .basin-item { font-size: 0.7rem; font-style: italic; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 0.4rem; }
+
+  .caveat { max-width: 750px; margin: 1.5rem auto 0; font-size: 0.8rem; color: var(--ink-soft); border-top: 1px solid var(--parchment-dark); padding-top: 1.2rem; }
+  .caveat b { color: var(--ink); }
+
+  /* Responsive */
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Одіссея як генератор культурних траєкторій</h1>
+    <div class="sub">200 записів · 22 епізоди · версія 3.0</div>
+    <div class="stats-row">
+      <span class="item"><span class="dot s"></span> STABLE <span class="num">8</span> (34.8%)</span>
+      <span class="item"><span class="dot m"></span> METASTABLE <span class="num">10</span> (43.5%)</span>
+      <span class="item"><span class="dot c"></span> CHAOTIC <span class="num">5</span> (21.7%)</span>
+    </div>
+    <div class="bar-chart">
+      <div class="seg s">34.8%</div>
+      <div class="seg m">43.5%</div>
+      <div class="seg c">21.7%</div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <input type="radio" name="tab" id="tab1" class="tab-input" checked>
+  <input type="radio" name="tab" id="tab2" class="tab-input">
+  <input type="radio" name="tab" id="tab3" class="tab-input">
+
+  <div class="tabs">
+    <label for="tab1">🟢 STABLE (8)</label>
+    <label for="tab2">🟡 METASTABLE (10)</label>
+    <label for="tab3">🔴 CHAOTIC (5)</label>
+  </div>
+
+  <!-- STABLE -->
+  <div class="tab-content content-1">
+    <div class="grid">
+      <div class="card"><div class="card-head"><span class="id">#7 Еол</span><span class="tag stable">STABLE</span></div><div class="title">Дар, зіпсований цікавістю</div><div class="fn">«вітер як метафора риторики»</div><div class="rec">1 запис</div><div class="sources"><span>Джойс (1922) A</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#8 Лестригони</span><span class="tag stable">STABLE</span></div><div class="title">Катастрофа без вини героя</div><div class="fn">«поглинання як метафора»</div><div class="rec">2 записи</div><div class="sources"><span>Кавафіс (1911) A</span><span>Джойс (1922) A</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#21 Впізнання Пенелопи</span><span class="tag stable">STABLE</span></div><div class="title">Приховане знання як доказ</div><div class="fn">«ліжко з оливи — якір реальності»</div><div class="rec">6 записів</div><div class="sources"><span>Етвуд (2005) A</span><span>Моррісон (2001) A</span><span>Попелюшка ATU C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#0 Ціла поема</span><span class="tag stable">STABLE</span></div><div class="title">Весь епос як структура</div><div class="fn">«мандри, повернення, ідентичність»</div><div class="rec">89 записів</div><div class="sources"><span>Теннісон (1833) A</span><span>Коени (2000) A</span><span>Ubisoft (2018) A</span><span>Монтеверді (1640) A</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#6 Поліфем</span><span class="tag stable">STABLE</span></div><div class="title">Хитрість перемагає силу</div><div class="fn">«ім'я Ніхто як маска»</div><div class="rec">15 записів</div><div class="sources"><span>Джойс (1922) A</span><span>Евріпід (408 до н.е.) A</span><span>Теннісон (1830) A</span><span>Редон (1898) A</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#11 Сирени</span><span class="tag stable">STABLE</span></div><div class="title">Попереднє зобов'язання</div><div class="fn">«прив'язати себе до щогли»</div><div class="rec">15 записів</div><div class="sources"><span>Джойс (1922) A</span><span>Ельстер (1979) A</span><span>The Weepies (2006) A</span><span>Вотергауз (1900) A</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#3 Навсікая</span><span class="tag stable">STABLE</span></div><div class="title">Гостинність до чужинця</div><div class="fn">«зустріч на межі берега»</div><div class="rec">4 записи</div><div class="sources"><span>Джойс (1922) A</span><span>Ґленвілл-Гікс (1961) A</span><span>Баланчин (1970) B</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#9 Кірка</span><span class="tag stable">STABLE</span></div><div class="title">Перетворення через чаклунство</div><div class="fn">«чаклунка на краю світу»</div><div class="rec">8 записів</div><div class="sources"><span>Міллер (2018) A</span><span>Вотергауз (1891) A</span><span>Гільгамеш (R)</span><span>Міядзакі (2001) C/D</span></div></div>
+    </div>
+  </div>
+
+  <!-- METASTABLE -->
+  <div class="tab-content content-2">
+    <div class="grid">
+      <div class="card"><div class="card-head"><span class="id">#10 Некія</span><span class="tag metastable">METASTABLE</span></div><div class="title">Зішестя до мертвих по знання</div><div class="fn">«катабазис — зустріч із тінями»</div><div class="rec">12 записів</div><div class="sources"><span>Данте (1320) A</span><span>Hades (2020) A</span><span>Інанна (R)</span><span>Верґілій (19 до н.е.) A/B</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#2 Каліпсо</span><span class="tag metastable">METASTABLE</span></div><div class="title">Полон через кохання</div><div class="fn">«пропозиція вічності»</div><div class="rec">5 записів</div><div class="sources"><span>Гільгамеш (R)</span><span>Беклін (1860) A</span><span>ATU 400 C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#12 Скілла/Харибда</span><span class="tag metastable">METASTABLE</span></div><div class="title">Вибір між двома злами</div><div class="fn">«між двох вогнів»</div><div class="rec">5 записів</div><div class="sources"><span>ідіома A/B</span><span>Джойс (1922) A</span><span>кінотроп C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#15 Впізнання Телемахом</span><span class="tag metastable">METASTABLE</span></div><div class="title">Батько й син</div><div class="fn">«зустріч двох поколінь»</div><div class="rec">2 записи</div><div class="sources"><span>Джойс (1922) A</span><span>контрольний D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#14 Евмей</span><span class="tag metastable">METASTABLE</span></div><div class="title">Випробування вірності</div><div class="fn">«правитель серед простих»</div><div class="rec">5 записів</div><div class="sources"><span>Ламот-Фенелон (1699) A</span><span>Шекспір (1606) C</span><span>Харун ар-Рашід C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#13 Худоба Геліоса</span><span class="tag metastable">METASTABLE</span></div><div class="title">Табу та кара</div><div class="fn">«заборонена їжа»</div><div class="rec">2 записи</div><div class="sources"><span>живопис A</span><span>контрольний D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#5 Лотофаги</span><span class="tag metastable">METASTABLE</span></div><div class="title">Забуття через насолоду</div><div class="fn">«втеча від обов'язку»</div><div class="rec">7 записів</div><div class="sources"><span>Теннісон (1832) A</span><span>Гакслі (1932) C/D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#19 Випробування луком</span><span class="tag metastable">METASTABLE</span></div><div class="title">Прихована навичка</div><div class="fn">«тільки справжній претендент»</div><div class="rec">4 записи</div><div class="sources"><span>Попелюшка ATU C</span><span>Меч у камені C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#1 Телемахія</span><span class="tag metastable">METASTABLE</span></div><div class="title">Син шукає батька</div><div class="fn">«відсутній батько»</div><div class="rec">2 записи</div><div class="sources"><span>Лукас (1977) B</span><span>контрольний D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#16 Жебрак у палаці</span><span class="tag metastable">METASTABLE</span></div><div class="title">Приниження статусу</div><div class="fn">«високий гість у подобі низького»</div><div class="rec">2 записи</div><div class="sources"><span>Твен (1881) C</span><span>ATU 750 C</span></div></div>
+    </div>
+  </div>
+
+  <!-- CHAOTIC -->
+  <div class="tab-content content-3">
+    <div class="grid">
+      <div class="card"><div class="card-head"><span class="id">#18 Шрам</span><span class="tag chaotic">CHAOTIC</span></div><div class="title">Тілесний слід як доказ</div><div class="fn">«фізична позначка незгладима»</div><div class="rec">4 записи</div><div class="sources"><span>Гюго (1862) C</span><span>мотив H51 C</span><span>японська казка D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#20 Розправа</span><span class="tag chaotic">CHAOTIC</span></div><div class="title">Відновлення справедливості</div><div class="fn">«повернення месника»</div><div class="rec">3 записи</div><div class="sources"><span>Дюма (1844) C</span><span>V означає Вендетта C</span><span>контрольний D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#22 Примирення</span><span class="tag chaotic">CHAOTIC</span></div><div class="title">Втручання ззовні</div><div class="fn">«богиня миру»</div><div class="rec">3 записи</div><div class="sources"><span>Есхіл (458 до н.е.) B*</span><span>ООН D</span><span>контрольний D</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#17 Сон Пенелопи</span><span class="tag chaotic">CHAOTIC</span></div><div class="title">Провісний сон</div><div class="fn">«орел як знак»</div><div class="rec">2 записи</div><div class="sources"><span>∅ негативний</span><span>контрольний C</span></div></div>
+      <div class="card"><div class="card-head"><span class="id">#4 Кікони</span><span class="tag chaotic">CHAOTIC</span></div><div class="title">Кара за надмірність</div><div class="fn">«зволікання коштує всього»</div><div class="rec">2 записи</div><div class="sources"><span>∅ негативний</span><span>контрольний D</span></div></div>
+    </div>
+  </div>
+
+  <!-- Collatz Analogy -->
+  <div class="collatz">
+    <h3>📐 Колатц-аналогія: п'ять орбіт, один басейн атрактора</h3>
+    <div class="lanes">
+      <div class="lane"><div class="lt">Поліфем</div>
+        <div class="node">Гомер, Кн. 9 <span class="era">~750 до н.е.</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Толкін, «Гобіт» <span class="era">1937</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Джойс, «Улісс» <span class="era">1922</span></div>
+      </div>
+      <div class="lane"><div class="lt">Кірка</div>
+        <div class="node">Гомер, Кн. 10 <span class="era">~750 до н.е.</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Міядзакі, «Віднесені» <span class="era">2001</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Міллер, «Кірка» <span class="era">2018</span></div>
+      </div>
+      <div class="lane"><div class="lt">Сирени</div>
+        <div class="node">Гомер, Кн. 12 <span class="era">~750 до н.е.</span></div>
+        <div class="op dist">дистиляція</div>
+        <div class="node">Ельстер, «Pact» <span class="era">1979</span></div>
+        <div class="op dist">дистиляція</div>
+        <div class="node">The Weepies <span class="era">2006</span></div>
+      </div>
+      <div class="lane"><div class="lt">Некія</div>
+        <div class="node">Гомер, Кн. 11 <span class="era">~750 до н.е.</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Верґілій, «Енеїда» <span class="era">~19 до н.е.</span></div>
+        <div class="op elab">елаборація</div>
+        <div class="node">Данте, «Пекло» <span class="era">~1320</span></div>
+      </div>
+      <div class="lane"><div class="lt">Випробування</div>
+        <div class="node">Гомер, Кн. 21 <span class="era">~750 до н.е.</span></div>
+        <div class="op dist">дистиляція</div>
+        <div class="node">Меч у камені <span class="era">артурівська</span></div>
+        <div class="op dist">дистиляція</div>
+        <div class="node">Попелюшка <span class="era">ATU 510A</span></div>
+      </div>
+    </div>
+    <div class="basin">
+      <div class="bt">Басейн атрактора — спільні функції</div>
+      <div class="basin-grid">
+        <div class="basin-item">«Хитрість переважає силу у полоні»</div>
+        <div class="basin-item">«Апетит на порозі іншого світу коштує тобі форми»</div>
+        <div class="basin-item">«Попередня прив'язаність рятує там, де воля не встоїть»</div>
+        <div class="basin-item">«Зішестя до мертвих — щоб дізнатись те, чого живі не скажуть»</div>
+        <div class="basin-item">«Лише той, хто справді є собою, здатний на прихований акт»</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="caveat">
+    <b>Методологічна чесність.</b> База містить <b>200 записів</b> (A — пряма алюзія, B — непрямий, C — структурний, D — конвергенція, R — зворотний, ∅ — негативний). Ω-клас обчислено емпірично як середню вагу записів для кожної насінини. Аналогія з Коллатцем — евристичний інструмент, не доведена теорема.
+  </p>
+
+</div>
+</body>
+</html>
