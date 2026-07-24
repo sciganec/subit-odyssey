@@ -1,4 +1,4 @@
-# SWM — Recursive Semantic Spaces Engine
+# SUBIT-ODYSSEY SWM — Recursive Semantic Spaces Engine
 
 **SWM is to semantic worlds what a physics engine is to physical worlds.**
 
@@ -10,9 +10,16 @@ SWM is a reference implementation of **recursive semantic spaces (S∞)**. It is
 
 ## Project Status
 
-**Version:** `v0.1.0-alpha`  
+**Version:** `v0.3.0`  
 **Status:** Core engine is stable; integration test passes.  
-**Next step:** Scaling to the full 24 books of the "Odyssey".
+
+**Recent Research Milestones:**
+- ✅ Full reception database of the *Odyssey* — **200 records**, **22 episodes** (100% coverage).
+- ✅ Ω-classification of all episodes — **STABLE (8)**, **METASTABLE (10)**, **CHAOTIC (5)**.
+- ✅ Interactive visualizations — **Collatz tree**, **bipartite graph**, **timeline**.
+- ✅ Formal specification v3.0 and final report published.
+
+**Next step:** Scaling to the full 24 books of the *Odyssey* with advanced branching.
 
 ---
 
@@ -38,27 +45,6 @@ pip install -e .
 pip install pytest
 ```
 
-### Run the Test
-
-```bash
-pytest tests/test_cyclops.py -v -s
-```
-
-**Expected output:**
-
-```
-=== TRAJECTORIES ===
-  0: s0_cave_entry
-  1: s0_cave_entry → state_nobody_cave_autumn_883fa00c
-  2: s0_cave_entry → state_nobody_cave_autumn_883fa00c → state_odysseus_cave_autumn_17194b63
-  3: s0_cave_entry → state_nobody_cave_autumn_883fa00c → state_nobody_aegean_sea_autumn_83ccb183
-
-Hubris: CHAOTIC (conf: 0.95)
-Escape: METASTABLE (conf: 0.85)
-
-✅ TEST PASSED!
-```
-
 ### Your First Simulation
 
 ```python
@@ -76,27 +62,6 @@ result = engine.simulate(start, data["specs"], data["entities"])
 for traj in result["trajectories"]:
     omega = Omega.compute(traj, result["graph"])
     print(f"{' → '.join(traj.states)}: {omega.label} ({omega.confidence:.2f})")
-```
-
----
-
-## Project Structure
-
-```text
-subit-odissey/
-├── swm/                    # Core engine
-│   ├── models.py           # State, Coordinate, Trajectory (immutable)
-│   ├── specs.py            # TransitionSpec, Patch (DSL, separate from runtime)
-│   ├── engine.py           # Executor, Search, UniversalInterpreter
-│   ├── omega.py            # Omega.compute(Trajectory) -> OmegaResult
-│   └── loader.py           # Parser, Resolver, Builder (YAML → objects)
-├── universes/              # Declarative universe definitions
-│   └── odyssey_micro.yaml  # First test: Cyclops scene (5 states, 3 transitions)
-├── tests/
-│   └── test_cyclops.py     # Integration test
-├── MATH_FOUNDATION.md      # Formal mathematical specification
-├── pyproject.toml          # Package configuration
-└── README.md               # This file
 ```
 
 ---
@@ -123,6 +88,46 @@ Omega.compute(trajectory, graph)  # Returns OmegaResult
 
 ---
 
+## Research: The Odyssey as a Generator of Cultural Trajectories
+
+We have conducted a comprehensive reception study, building a database of **200 records** that trace how each of the **22 episodes** of the *Odyssey* has been adapted, referenced, or transformed in later culture.
+
+### Key Findings
+
+- **Ω Classification of all 22 episodes:**
+
+| Ω-class | Episodes | Examples |
+|---------|----------|----------|
+| **STABLE** | 8 (34.8%) | Polyphemus, Sirens, Penelope's Recognition, Circe |
+| **METASTABLE** | 10 (43.5%) | Nekyia, Calypso, Scylla/Charybdis, Lotus-Eaters |
+| **CHAOTIC** | 5 (21.7%) | Cicones, Penelope's Dream, Scar, Revenge, Reconciliation |
+
+- **Top cultural "generators":**
+  - **Polyphemus** (15 records) — from Joyce to video games to paintings.
+  - **Sirens** (15 records) — from Joyce to behavioral economics to pop music.
+  - **Nekyia** (12 records) — from Virgil to Dante to *Hades* video game.
+
+- **Key operations:**
+  - **Elaboration** — expanding the original episode (e.g., Dante, *Inferno*).
+  - **Distillation** — reducing it to a core function or idiom (e.g., "Ulysses pact").
+  - **Inversion** — reversing its moral or perspective (e.g., Atwood, *The Penelopiad*).
+
+- **Reverse connections (R-type):** The *Odyssey* itself is a recipient of even older Near Eastern traditions (Gilgamesh → Calypso/Circe/Nekyia).
+
+### Interactive Visualizations
+
+1. **Collatz Tree** — hierarchical tree of cultural adaptations, color-coded by Ω-class and link type.
+2. **Bipartite Graph** — network of episodes ↔ derivative works, with filters and interactivity.
+3. **Timeline** — chronological distribution of works by year.
+
+Run the visualizations:
+```bash
+python experiments/collatz/collatz_tree.py
+# Opens a self-contained HTML file in your browser.
+```
+
+---
+
 ## Example: Cyclops Scene (MVP)
 
 In `odyssey_micro.yaml`, we define:
@@ -138,6 +143,15 @@ In `odyssey_micro.yaml`, we define:
 - **METASTABLE** — Escape gives a chance, but does not guarantee return home.
 
 This demonstrates how the engine models alternative narratives.
+
+---
+
+## Next Steps
+
+1. **Expand the full Odyssey YAML** — add detailed branching for all 24 books.
+2. **Integrate reception data into SWM** — model each cultural adaptation as a transition in the semantic space.
+3. **Add probabilistic transitions** — stochastic simulations with weighted probabilities.
+4. **Compare with other epics** — apply the same methodology to the *Iliad*, *Aeneid*, *Gilgamesh*.
 
 ---
 
